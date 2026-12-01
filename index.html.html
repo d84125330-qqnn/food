@@ -1,0 +1,417 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>真食感 AI 原型</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for small shop owners, shown to competition judges
+   IDEA a shop's photo-check workbench: real dish in, constrained prompt out, customer verdicts back
+   PICTURE the dish itself (uploaded photo or drawn bento) large on every screen, A/B/C side by side
+   COLOUR team brand: deep blue #234B87, bright blue #29A9E0, pale ground #F7FBFD, warm orange #F1A34A for CTA and warnings
+   TYPE Noto Sans TC 900 display + 400/500 text
+   LAYOUT laptop: two columns (dish | controls); phone: dish, then controls stacked, sticky step bar */
+:root{color-scheme:light dark;--bg:light-dark(#F7FBFD,#0d1724);--card:light-dark(#ffffff,#152338);--ink:light-dark(#14243b,#e6eef7);--mute:light-dark(#526178,#9fb1c7);--line:light-dark(#d8e5ef,#28405d);--navy:light-dark(#234B87,#8ab6f0);--blue:#29A9E0;--orange:#F1A34A;--ochre:light-dark(#9a5a0c,#f5bf7a);--warn:light-dark(#fff3e2,#3a2a13);--ok:light-dark(#e5f5ec,#11332a);--okc:light-dark(#1d7a4c,#7fd6a6);--bad:light-dark(#fdeaea,#3b1d22);--badc:light-dark(#b3322a,#f19a92);--tint:light-dark(#eaf5fc,#16304b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(color-mix(in srgb,var(--line) 55%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--line) 55%,transparent) 1px,transparent 1px);background-size:32px 32px}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));padding-bottom:40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;color:var(--navy);background:none;border:0;cursor:pointer;font-family:inherit;padding:0}
+.logo i{width:34px;height:34px;border-radius:10px;background:var(--navy);color:#fff;display:grid;place-items:center;font-style:normal;font-size:16px}
+.modechip{font-size:13px;padding:4px 12px;border-radius:99px;background:var(--tint);color:var(--navy);font-weight:500}
+nav.steps{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px 0 10px;margin-bottom:8px}
+nav.steps button{border:0;border-top:4px solid var(--line);background:none;color:var(--mute);font:500 13px/1.3 inherit;font-family:inherit;padding:8px 2px 4px;min-height:44px;cursor:pointer}
+nav.steps button.on{border-color:var(--blue);color:var(--navy);font-weight:700}
+nav.steps button.done{border-color:var(--navy)}
+h1{font-size:clamp(30px,6vw,50px);line-height:1.12;letter-spacing:-.02em;margin:.1em 0 .3em;color:var(--navy);font-weight:900}
+h2{font-size:clamp(24px,4.4vw,34px);line-height:1.2;letter-spacing:-.01em;margin:.2em 0 .3em;color:var(--navy);font-weight:900}
+h3{font-size:18px;margin:0 0 8px;color:var(--navy)}
+p{margin:.4em 0}
+.lead{color:var(--mute);font-size:17px;max-width:62ch}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g55{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 4px 18px rgba(35,75,135,.07)}
+.btn{min-height:48px;padding:0 20px;border-radius:99px;border:2px solid var(--navy);background:transparent;color:var(--navy);font:700 16px inherit;font-family:inherit;cursor:pointer}
+.btn.p{background:var(--orange);border-color:var(--orange);color:#341c00}
+.btn.b{background:var(--navy);border-color:var(--navy);color:var(--card)}
+.btn.s{min-height:44px;padding:0 14px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.small{font-size:13px;color:var(--mute)}
+.dish{position:relative;border-radius:16px;overflow:hidden;background:var(--tint);aspect-ratio:4/3}
+.dish img{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;left:10px;top:10px;background:rgba(20,36,59,.86);color:#fff;font-size:12px;padding:3px 10px;border-radius:99px}
+.tag.o{background:var(--orange);color:#341c00}
+.feat{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));margin:16px 0}
+.feat div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.feat b{display:block;color:var(--navy)}
+.drop{border:2px dashed var(--blue);border-radius:16px;padding:16px;text-align:center;cursor:pointer;background:color-mix(in srgb,var(--blue) 6%,transparent);display:block}
+.drop.over{background:color-mix(in srgb,var(--blue) 18%,transparent)}
+.styles{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.sc{border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--card);cursor:pointer;text-align:left;color:var(--ink);font-family:inherit;min-height:72px}
+.sc.on{border-color:var(--blue);background:var(--tint)}
+.sc b{display:block;color:var(--navy);font-size:15px}
+.sc span{font-size:12.5px;color:var(--mute)}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+.chk{display:flex;gap:12px;align-items:center;min-height:46px;padding:4px 6px;border-radius:10px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--navy);flex:none}
+.lock{display:flex;gap:10px;align-items:center;min-height:42px;padding:6px 10px;border-radius:10px;background:var(--tint);margin-bottom:6px;font-size:15px}
+.lock b{color:var(--navy);flex:none}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px inherit;font-family:inherit;cursor:pointer;padding:0 8px}
+.tabs button.on{background:var(--navy);color:var(--card);border-color:var(--navy)}
+.prompt{background:var(--tint);border-radius:12px;padding:12px 14px;white-space:pre-wrap;font-size:15px;overflow-wrap:anywhere}
+.prompt.plain{background:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips span{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--ok);color:var(--okc)}
+.chips span.fix{background:var(--warn);color:var(--ochre)}
+.lvl{display:inline-block;font-weight:700;padding:4px 14px;border-radius:99px}
+.low{background:var(--ok);color:var(--okc)}.mid{background:var(--warn);color:var(--ochre)}.high{background:var(--bad);color:var(--badc)}
+.note{border-left:4px solid var(--orange);background:var(--warn);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:15px}
+.note.g{border-color:var(--okc);background:var(--ok)}
+.slot{display:grid;gap:8px}
+.slot input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:16px inherit;font-family:inherit;background:var(--card);color:var(--ink);width:100%}
+.abc{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.abc{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:2px 0 10px}
+.scale button{min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:19px;cursor:pointer;line-height:1.1}
+.scale button small{display:block;font-size:11px;color:var(--mute)}
+.scale button.on{border-color:var(--blue);background:var(--tint)}
+.lab{font-weight:700;font-size:15px}
+.iss{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.iss button{min-height:40px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:14px inherit;font-family:inherit;padding:0 12px;cursor:pointer}
+.iss button.on{border-color:var(--orange);background:var(--warn);color:var(--ochre);font-weight:700}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px;align-items:center;font-size:14px}
+.bars i{display:block;height:14px;border-radius:7px}
+.bars .tr{background:var(--line);border-radius:7px}
+.vA{background:#8aa2bf}.vB{background:var(--orange)}.vC{background:var(--blue)}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.leg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.big{font-size:clamp(28px,5vw,40px);font-weight:900;color:var(--navy);line-height:1}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr))}
+.kpis div{background:var(--tint);border-radius:12px;padding:10px 12px}
+.vers{display:flex;gap:6px;flex-wrap:wrap}
+.vers button{min-height:44px;min-width:56px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 15px inherit;font-family:inherit;cursor:pointer}
+.vers button.on{border-color:var(--navy);background:var(--navy);color:var(--card)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--mute);font-weight:500}
+.ov{position:fixed;inset:0;background:rgba(10,20,34,.7);display:grid;place-items:center;z-index:50;color:#fff;text-align:center;padding:20px}
+.spin{width:52px;height:52px;border:6px solid rgba(255,255,255,.25);border-top-color:var(--orange);border-radius:50%;margin:0 auto 14px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--navy);color:var(--card);padding:12px 20px;border-radius:99px;z-index:60;max-width:90vw;text-align:center;font-size:15px}
+details.disc{margin-top:24px}
+details.disc summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:44px;display:flex;align-items:center}
+.hero{display:grid;gap:20px;align-items:center;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.hero{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
+.flow b{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;color:var(--navy)}
+</style>
+
+<div class="wrap">
+<header><button class="logo" id="logo"><i>食</i>真食感 AI</button><span class="modechip" id="modechip">單機模式</span></header>
+<nav class="steps" id="steps"></nav>
+<main id="app"></main>
+<details class="disc card"><summary>原型功能說明</summary>
+<p><b>✅ 已實作：</b>商品照上傳與示範餐點、風格與保真設定、中英文 Prompt 產生與「一般 vs 真食感」對照、規則式生成前失真風險提示、上傳外部 AI 生成圖做 A/B/C 比較、消費者評分（5 指標＋不自然原因）、店家回饋看板與下一版 Prompt 自動修正、版本比較、AI 商品一致性檢查（Claude 看圖比對原圖與生成圖，需人工確認）。</p>
+<p><b>🧪 原型模擬：</b>系統內不直接生成圖片。B 版預設由程式自動把原圖放大、加強飽和與高光、提亮背景，做「一般 AI 效果模擬」；C 版未上傳時以濾鏡模擬。示範便當為手繪插圖，B 版刻意畫出常見的 AI 失真（多一塊雞腿、過亮光澤）。除了一致性檢查會把兩張圖送給 Claude 比對，系統不分析圖片內容。</p>
+<p><b>⏳ 未來功能：</b>串接圖生圖 API、累積人工標註資料以評估一致性檢查的準確度、以累積資料校準風險規則、其他產業規則。</p>
+<p class="small">多人模式下，顧客回饋以匿名 ID 儲存，不蒐集姓名或聯絡方式。</p>
+</details>
+</div>
+<div id="layer"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const STY={natural:{n:'自然日系',d:'明亮自然光',zh:'自然日系風格，明亮柔和的窗邊自然光',en:'natural Japanese style, soft bright window light',strong:0},
+minimal:{n:'簡約質感',d:'乾淨背景',zh:'簡約質感風格，乾淨簡單的背景',en:'minimal clean style, simple uncluttered background',strong:1},
+warm:{n:'溫暖餐館',d:'暖色餐桌感',zh:'溫暖餐館風格，暖色光線與日常餐桌氛圍',en:'warm local-restaurant style, warm light and an everyday table',strong:1}};
+const OPT={arrange:['保留主要食材的形狀與擺盤','keep the shape and arrangement of the main ingredients','擺盤可能被重新排列','勾回「保留形狀與擺盤」，避免 AI 重組食材位置。'],
+gloss:['避免塑膠般的高光','avoid plastic-like highlights and glossy shine','光澤可能過度','避免 glossy、perfect lighting 等過度商業化的描述。'],
+sat:['避免顏色過度飽和','avoid oversaturated colors','顏色可能過度鮮豔','加入 natural colors、slightly muted tones 等條件。'],
+bg:['背景維持日常餐桌感','keep an everyday table background with natural texture','背景可能過於完美','加入 everyday restaurant、natural table texture 等條件。']};
+const LOCK=[['不新增原圖沒有的食材','do not add any ingredient that is not in the original photo'],['不誇大份量，維持原本的容器大小','do not exaggerate the portion; keep the original container size']];
+const MET=[['att','視覺吸引力'],['n','自然度'],['t','信任感'],['a','接受度'],['p','購買意願']];
+const FACE=['😖','🙁','😐','🙂','😍'];
+const ISS={portion:['份量看起來比實際多','嚴格維持原圖份量與容器大小，不增加食物數量','strictly keep the original portion and container size, never add more food'],
+ingr:['食材不同或多了東西','只能使用原圖中存在的食材，不替換、不新增配料','use only ingredients visible in the original photo; never replace or add toppings'],
+sat:['顏色過度鮮豔','降低飽和度，採接近肉眼所見的自然色調','lower saturation to natural colors close to what the eye sees'],
+gloss:['光澤不自然、像塑膠','降低高光，保留食物表面自然紋理與不均勻感','reduce highlights and keep the natural, uneven surface texture of the food'],
+bg:['背景過度完美','加入日常餐桌紋理與自然陰影，避免攝影棚感','add everyday table texture and natural shadows, avoid a studio look'],
+none:['沒有明顯問題','','']};
+const VER={A:['原始商品照','店家實拍'],B:['一般 AI 美化','一般 Prompt 生成'],C:['真食感 AI','保真 Prompt 生成']};
+const BLIND=['圖甲','圖乙','圖丙'];
+
+/* ---------- demo bento illustration (drawn, not AI-generated) ---------- */
+function bento(v){
+ const B=v==='B',C=v==='C';
+ const bgA='<rect width="400" height="300" fill="#b98b5e"/>'+[40,95,150,205,260].map(y=>`<path d="M0 ${y} Q200 ${y+8} 400 ${y-4}" stroke="#a37549" stroke-width="3" fill="none"/>`).join('');
+ const bgB='<defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9edf3"/></linearGradient></defs><rect width="400" height="300" fill="url(#gb)"/>';
+ const bgC='<rect width="400" height="300" fill="#c99b6b"/>'+[40,95,150,205,260].map(y=>`<path d="M0 ${y} Q200 ${y+8} 400 ${y-4}" stroke="#b5845a" stroke-width="3" fill="none"/>`).join('')+'<rect width="400" height="300" fill="#fff6e3" opacity=".18"/>';
+ const leg=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-62 6 C-70 -30 -20 -46 18 -34 C46 -26 58 -6 50 14 C42 34 -40 44 -62 6Z" fill="${B?'#b4521a':'#9a5a2a'}"/><path d="M-50 4 C-52 -18 -14 -32 14 -24" stroke="${B?'#e08a3c':'#b8763f'}" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="44" y="-4" width="34" height="12" rx="6" fill="#efe2c8" transform="rotate(-14 44 -4)"/><circle cx="80" cy="-10" r="9" fill="#f3e8d2"/>${B?'<path d="M-40 -18 C-20 -30 10 -30 30 -20" stroke="#fff" stroke-width="6" opacity=".75" fill="none" stroke-linecap="round"/><ellipse cx="-20" cy="10" rx="16" ry="5" fill="#fff" opacity=".55"/>':''}</g>`;
+ const egg=(x,y)=>`<g transform="translate(${x} ${y})"><ellipse rx="26" ry="20" fill="#fbfaf4"/><circle r="12" fill="${B?'#ffb300':'#f2b544'}"/>${B?'<circle cx="-4" cy="-4" r="4" fill="#fff" opacity=".8"/>':''}</g>`;
+ const broc=(x,y)=>`<g transform="translate(${x} ${y})"><rect x="-4" y="4" width="8" height="16" rx="3" fill="#8fb35a"/><circle cx="-9" cy="0" r="10" fill="${B?'#1fae3a':'#4f8a34'}"/><circle cx="7" cy="-3" r="11" fill="${B?'#22c241':'#5a9a3c'}"/><circle cx="0" cy="-12" r="9" fill="${B?'#1aa034':'#4a8030'}"/></g>`;
+ const pick=(x,y)=>`<rect x="${x}" y="${y}" width="40" height="14" rx="4" fill="${B?'#ffe600':'#e8cc58'}"/>`;
+ let food='';
+ if(B){food=leg(232,150,1.18)+leg(250,205,1.05)+egg(110,200)+egg(150,222)+broc(318,90)+broc(345,120)+broc(300,240)+pick(80,95)+pick(86,113)+[...Array(24)].map((_,i)=>`<circle cx="${180+(i*37)%150}" cy="${110+(i*53)%120}" r="2" fill="#fff8d0"/>`).join('')+'<path d="M190 110 l6 -10 6 10 z" fill="#e3261b"/><path d="M286 168 l6 -10 6 10 z" fill="#e3261b"/>';}
+ else{food=leg(240,165,1)+egg(120,205)+broc(320,100)+broc(310,240)+pick(84,100);}
+ const box=`<rect x="44" y="52" width="312" height="214" rx="18" fill="#2a2a2a"/><rect x="56" y="64" width="288" height="190" rx="12" fill="#f5f2ea"/>`+[...Array(60)].map((_,i)=>`<ellipse cx="${66+(i*29)%270}" cy="${74+(i*47)%170}" rx="4" ry="2" fill="#e6e0d2" transform="rotate(${(i*33)%180} ${66+(i*29)%270} ${74+(i*47)%170})"/>`).join('');
+ const shadow=B?'':'<ellipse cx="206" cy="272" rx="160" ry="12" fill="#000" opacity=".18"/>';
+ const light=C?'<rect width="400" height="300" fill="url(#gl)"/><defs><radialGradient id="gl" cx=".3" cy=".1" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>':'';
+ const scale=B?'transform="translate(200 158) scale(1.08) translate(-200 -158)"':'';
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">${B?bgB:C?bgC:bgA}${shadow}<g ${scale}>${box}${food}</g>${light}</svg>`;
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+const DEMO={A:bento('A'),B:bento('B'),C:bento('C')};
+
+/* ---------- state ---------- */
+const S={screen:1,role:'store',imgA:null,fileA:null,demo:false,style:'natural',keep:80,opt:{arrange:1,gloss:1,sat:1,bg:1},lang:'zh',pv:'real',fixes:[],slots:{B:{img:null,file:null,tool:'',date:''},C:{img:null,file:null,tool:'',date:''}},simB:null,board:null,test:null,checks:{B:null,C:null},checking:null};
+const D={sample:null,simg:false,mode:'local',rounds:[],resp:{},active:null,uid:null,db:null,assets:null,admin:true,myResp:null};
+const LS='zsg-v2';
+function saveLocal(){if(D.mode!=='local')return;try{localStorage.setItem(LS,JSON.stringify({rounds:D.rounds.map(r=>({...r,imgs:Object.fromEntries(Object.entries(r.imgs).map(([k,v])=>[k,v&&v.length>150000?null:v]))})),resp:D.resp,active:D.active}))}catch(e){}}
+try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){D.rounds=o.rounds||[];D.resp=o.resp||{};D.active=o.active||null}}catch(e){}
+
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;$('#layer').appendChild(t);setTimeout(()=>t.remove(),2400)};
+function go(n){S.screen=n;render();window.scrollTo({top:0,behavior:'smooth'})}
+
+/* ---------- prompt + risk ---------- */
+function product(){return S.demo?'雞腿便當':'商品'}
+function prompts(fixes=S.fixes){const st=STY[S.style],k=S.keep;
+ const zh=['以使用者提供的真實商品照片為基礎。',k>=80?'只調整自然光線、背景與構圖。':k>=50?'可適度調整光線、背景、構圖與氛圍。':'可加強宣傳氛圍，但顧客仍須一眼認出實際商品。','整體採用'+st.zh+'。','基本底線：'+LOCK.map(l=>l[0]).join('；')+'。'];
+ const en=['Use the real product photo provided by the user as the base.',k>=80?'Only adjust natural lighting, background and composition.':k>=50?'Moderately adjust lighting, background, composition and mood.':'Strengthen the promotional mood, but customers must still recognize the actual product.','Overall: '+st.en+'.','Hard limits: '+LOCK.map(l=>l[1]).join('; ')+'.'];
+ const on=Object.keys(OPT).filter(k=>S.opt[k]);
+ if(on.length){zh.push('視覺條件：'+on.map(k=>OPT[k][0]).join('、')+'。');en.push('Visual constraints: '+on.map(k=>OPT[k][1]).join('; ')+'.')}
+ const fx=fixes.filter(f=>ISS[f]&&ISS[f][1]);
+ if(fx.length){zh.push('依顧客回饋加強：'+fx.map(f=>ISS[f][1]).join('；')+'。');en.push('Based on customer feedback: '+fx.map(f=>ISS[f][2]).join('; ')+'.')}
+ return{zh:zh.join('\n'),en:en.join('\n')}}
+function plainPrompt(){return{zh:`讓這份${product()}看起來更豐盛、更有光澤、顏色更鮮豔，背景完美乾淨，適合商業廣告。`,en:`Make this ${S.demo?'chicken leg bento':'product'} look more abundant, glossier and more vivid, with a perfect clean background, suitable for a commercial ad.`}}
+function risk(){const t=[];
+ for(const k in OPT)if(!S.opt[k])t.push([OPT[k][2],OPT[k][3]]);
+ if(S.keep<50)t.push(['保真程度偏低（'+S.keep+'%）','把「商品真實保留程度」調到 60% 以上，讓 AI 主要調整光線與背景。']);
+ else if(S.keep<70)t.push(['保真程度中等（'+S.keep+'%）','若用於外送平台或菜單，建議 80% 以上。']);
+ if(STY[S.style].strong&&S.keep<80)t.push([STY[S.style].n+'搭配較低保真，宣傳感會變強','先用較高保真度生成一次，再逐步調整。']);
+ const w=t.length+(S.keep<50?1:0);
+ return{t,l:w===0?['low','低','目前設定較能維持商品原貌']:w<=2?['mid','中','建議再檢查光澤、份量與背景']:['high','高','生成結果可能與實際商品落差較大']}}
+
+/* ---------- image helpers ---------- */
+const resolve=v=>!v?null:v.startsWith('demo:')?DEMO[v.slice(5)]:v;
+function filt(ver,style){const s=style||S.style;return ver==='B'?'saturate(1.7) contrast(1.25) brightness(1.1)':s==='warm'?'brightness(1.05) saturate(1.05) sepia(.14)':s==='minimal'?'brightness(1.07) contrast(1.03) saturate(.96)':'brightness(1.06) saturate(1.04)'}
+function dishHTML(src,tag,filter,o){return `<div class="dish">${src?`<img alt="${esc(tag)}" src="${esc(src)}" style="filter:${filter||'none'}">`:`<div style="height:100%;display:grid;place-items:center;color:var(--mute)">尚無圖片</div>`}${tag?`<span class="tag ${o?'o':''}">${esc(tag)}</span>`:''}</div>`}
+function makeSimB(src){return new Promise(ok=>{const im=new Image();im.onload=()=>{const w0=im.naturalWidth||800,h0=im.naturalHeight||600,k=Math.min(1,1000/Math.max(w0,h0)),W=Math.round(w0*k),H=Math.round(h0*k);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ g.filter='saturate(1.75) contrast(1.25) brightness(1.1)';const z=1.16;g.drawImage(im,-(W*(z-1))/2,-(H*(z-1))/2,W*z,H*z);g.filter='none';
+ g.globalCompositeOperation='screen';[[.36,.34,.2],[.6,.5,.16],[.45,.66,.12],[.7,.3,.1]].forEach(([x,y,r])=>{const R=Math.min(W,H)*r,gr=g.createRadialGradient(W*x,H*y,0,W*x,H*y,R);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,W,H)});
+ g.globalCompositeOperation='source-over';const v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.42,W/2,H/2,Math.max(W,H)*.75);v.addColorStop(0,'rgba(255,255,255,0)');v.addColorStop(1,'rgba(255,255,255,.7)');g.fillStyle=v;g.fillRect(0,0,W,H);
+ try{ok(c.toDataURL('image/jpeg',.86))}catch(e){ok(null)}};im.onerror=()=>ok(null);im.src=src})}
+function setA(u,f){S.imgA=u;S.fileA=f;S.demo=false;S.simB=null;S.checks={B:null,C:null};makeSimB(u).then(b=>{S.simB=b;if(S.screen===3)assist()});setup()}
+function readFile(f,cb){if(!f||!f.type.startsWith('image/'))return toast('請選擇圖片檔');const r=new FileReader();r.onload=()=>cb(r.result);r.readAsDataURL(f)}
+
+/* ---------- screens ---------- */
+const STEPS=['首頁','商品設定','AI 助手','顧客測試','回饋看板'];
+function steps(){$('#steps').innerHTML=STEPS.map((t,i)=>`<button data-go="${i+1}" class="${S.screen===i+1?'on':S.screen>i+1?'done':''}">${i+1}. ${t}</button>`).join('');
+ $('#modechip').textContent=D.mode==='shared'?'多人模式：回饋即時彙整':'單機模式：本裝置輪流作答'}
+function render(){steps();[home,setup,assist,test,board][S.screen-1]()}
+
+function home(){$('#app').innerHTML=`<section class="hero"><div>
+<h1>好看的宣傳圖，<br>也可以看起來是真的。</h1>
+<p class="lead">不只是美化商品照。真食感 AI 把商品保真限制和顧客的真實回饋結合起來，幫小店家做出吸引人、又忠於實物的 AI 宣傳圖。</p>
+<div class="feat"><div><b>保留原貌</b>食材與份量是不可解除的底線</div><div><b>顧客視角</b>吸引力、自然度與信任一起評</div><div><b>持續優化</b>顧客指出的問題自動變成下一版指令</div></div>
+<div class="row"><button class="btn p" data-go="2">我是店家，開始製作</button><button class="btn b" id="asCustomer">我是顧客，參加測試</button></div>
+</div>${dishHTML(DEMO.C,'示範餐點（插圖）')}</section>
+<section class="card" style="margin-top:20px"><h3>怎麼運作</h3>
+<div class="flow"><b>上傳真實商品</b>→<b>產生保真 Prompt</b>→<b>外部 AI 生圖</b>→<b>顧客評分</b>→<b>回饋轉成下一版</b>→<b>比較版本</b></div>
+<p class="small" style="margin-top:10px">這不是 AI 圖片真假偵測器，系統也不分析圖片內容；它把顧客對「真實感」的反應，轉成 AI 生圖時必須遵守的條件。</p></section>`;
+ $('#asCustomer').onclick=()=>{S.role='customer';startTest();go(4)}}
+
+function setup(){const src=S.demo?DEMO.A:S.imgA;
+$('#app').innerHTML=`<h2>先從真的商品開始。</h2>
+<div class="grid g55"><div class="card">
+<label class="drop" id="drop"><input type="file" accept="image/*" id="fileA" hidden>
+${src?dishHTML(src,S.demo?'示範餐點：雞腿便當（插圖）':'你的商品照'):'<div style="padding:30px 0">📷 <b>點擊上傳</b>或拖曳商品照到這裡</div>'}</label>
+<div class="row" style="margin-top:10px"><button class="btn s" id="useDemo">${S.demo?'✓ 正在使用示範餐點':'沒有照片？使用示範餐點'}</button></div>
+<p class="small">圖片只在你的瀏覽器中預覽；建立測試版本時才會保存。</p></div>
+<div class="card"><h3>宣傳風格</h3><div class="styles">${Object.entries(STY).map(([k,v])=>`<button class="sc ${S.style===k?'on':''}" data-st="${k}"><b>${v.n}</b><span>${v.d}</span></button>`).join('')}</div>
+<h3 style="margin-top:16px">商品真實保留程度 <span id="kv" style="color:var(--orange)">${S.keep}%</span></h3>
+<input type="range" id="keep" min="0" max="100" value="${S.keep}"><div class="row between small"><span>宣傳感較強</span><span>最大保留原貌</span></div>
+<p id="kt" class="small"></p>
+<h3 style="margin-top:12px">保真底線（不可解除）</h3>${LOCK.map(l=>`<div class="lock"><b>🔒</b>${l[0]}</div>`).join('')}
+<h3 style="margin-top:12px">可調整的視覺條件</h3>${Object.entries(OPT).map(([k,v])=>`<label class="chk"><input type="checkbox" data-op="${k}" ${S.opt[k]?'checked':''}>${v[0]}</label>`).join('')}
+</div></div>
+<div class="card row between" style="margin-top:16px"><div>生成前失真風險：<span id="rk" class="lvl"></span></div><div class="row"><button class="btn" data-go="1">上一步</button><button class="btn p" id="next2">產生保真 Prompt</button></div></div>`;
+ const kt=()=>{$('#kv').textContent=S.keep+'%';$('#kt').textContent=S.keep>=80?'推薦：保留真實商品特徵，只調整光線、構圖與背景。':S.keep>=50?'平衡：可調整氛圍，請留意與實物的差距。':'宣傳感強：圖片可能和實物落差較大。';const r=risk();const e=$('#rk');e.className='lvl '+r.l[0];e.textContent=r.l[1]+'｜'+r.l[2]};kt();
+ $('#keep').oninput=e=>{S.keep=+e.target.value;kt()};
+ const d=$('#drop'),f=$('#fileA');f.onchange=()=>{const x=f.files[0];readFile(x,u=>setA(u,x))};
+ ['dragover','dragenter'].forEach(ev=>d.addEventListener(ev,x=>{x.preventDefault();d.classList.add('over')}));
+ ['dragleave','drop'].forEach(ev=>d.addEventListener(ev,x=>{x.preventDefault();d.classList.remove('over')}));
+ d.addEventListener('drop',x=>{const y=x.dataTransfer.files[0];readFile(y,u=>setA(u,y))});
+ $('#useDemo').onclick=()=>{S.demo=true;S.imgA=null;S.fileA=null;S.checks={B:null,C:null};setup()};
+ $('#next2').onclick=()=>{if(!S.demo&&!S.imgA){toast('請先上傳商品照，或使用示範餐點');return}go(3)};
+ S.kt=kt}
+
+function assist(){if(!S.demo&&!S.imgA){S.demo=true}
+ const r=risk(),p=prompts(),pl=plainPrompt(),n=D.rounds.length+1;
+ const on=Object.keys(OPT).filter(k=>S.opt[k]);
+ const slot=v=>{const s=S.slots[v];const src=s.img||(S.demo?null:null);return `<div class="slot"><div class="lab">${v}｜${VER[v][0]}<span class="small">（${v==='B'&&!s.img&&!S.demo?'自動效果模擬':VER[v][1]}）</span></div>
+${s.img?dishHTML(s.img,'已上傳的 AI 生成圖'):v==='B'?dishHTML(S.demo?DEMO.B:S.simB||S.imgA,S.demo?'示範插圖':'一般 AI 效果模擬（自動）',S.demo||S.simB?'none':filt('B'),!S.demo):dishHTML(S.demo?DEMO.C:S.imgA,S.demo?'示範插圖':'未上傳：濾鏡模擬',S.demo?'none':filt('C'),!S.demo)}
+${v==='B'&&!s.img?`<p class="small">${S.demo?'示範插圖畫出常見的 AI 失真。':'系統自動把原圖放大、加強飽和與高光、提亮背景，模擬一般 AI 美化的效果；不會新增食材，也不是實際生成。'}</p>`:''}
+<label class="btn s" style="display:inline-flex;align-items:center;justify-content:center"><input type="file" accept="image/*" data-slot="${v}" hidden>${v==='B'?'（選填）換成實際生成的 B 版':'上傳 C 版生成圖'}</label>
+<input type="text" placeholder="使用的生圖工具（例如工具名稱與版本）" data-tool="${v}" value="${esc(s.tool)}" id="tool${v}">
+<input type="text" placeholder="生成日期，例如 2026-12-01" data-date="${v}" value="${esc(s.date)}" id="date${v}"></div>`};
+$('#app').innerHTML=`<h2>不是只變漂亮，也要讓人相信。</h2>
+${S.fixes.length?`<div class="note">這是第 ${n} 版：已依上一版顧客回饋加入 ${S.fixes.length} 項修正（橘色標籤）。</div>`:''}
+<div class="grid g2"><div class="card"><h3>保真 Prompt 產生器</h3>
+<div class="tabs"><button data-pv="real" class="${S.pv==='real'?'on':''}">真食感 Prompt</button><button data-pv="plain" class="${S.pv==='plain'?'on':''}">一般 Prompt 對照</button></div>
+<div class="tabs"><button data-lang="zh" class="${S.lang==='zh'?'on':''}">中文</button><button data-lang="en" class="${S.lang==='en'?'on':''}">English</button></div>
+<div class="prompt ${S.pv==='plain'?'plain':''}" id="pt">${esc((S.pv==='plain'?pl:p)[S.lang])}</div>
+${S.pv==='real'?`<div class="small" style="margin-top:8px">相較一般 Prompt，加入了這些限制：</div><div class="chips">${LOCK.map(l=>`<span>🔒 ${l[0]}</span>`).join('')}${on.map(k=>`<span>${OPT[k][0]}</span>`).join('')}${S.fixes.filter(f=>ISS[f][1]).map(f=>`<span class="fix">回饋：${ISS[f][0]}</span>`).join('')}</div><p class="small">這些是寫進指令的限制，不代表生圖模型一定會完全遵守，所以要再交給顧客驗證。</p>`:`<p class="small" style="margin-top:8px">一般 Prompt 以「更吸睛」為目標，常造成份量變多、光澤過亮；用它生成 B 版做對照。</p>`}
+<button class="btn b" id="cp" style="margin-top:6px">複製這段 Prompt</button></div>
+<div class="card"><h3>生成前失真風險提示</h3>
+<p><span class="lvl ${r.l[0]}">${r.l[1]}風險｜${r.l[2]}</span></p>
+<p class="small">依目前設定的規則式提醒，不分析圖片，權重尚未以顧客資料校準。</p>
+${r.t.length?r.t.map(x=>`<div class="note">⚠️ <b>${esc(x[0])}</b><br>建議：${esc(x[1])}</div>`).join(''):'<div class="note g">✅ 保真底線與視覺條件都已啟用，沒有觸發提醒。</div>'}
+<div class="row" style="margin-top:8px"><button class="btn s" data-go="2">回去調整設定</button></div></div></div>
+<div class="card" style="margin-top:16px"><h3>放入生成結果，建立顧客測試第 ${n} 版</h3>
+<p class="small">B 版已自動產生「一般 AI 效果模擬」，店家只要把真食感 Prompt 貼到外部生圖工具，生成 C 版後上傳。比賽要做正式對照時，可選擇把 B 換成用一般 Prompt 實際生成的圖。${S.demo?'示範餐點已附插圖版本，可直接建立。':'C 未上傳時會以濾鏡模擬並清楚標示。'}</p>
+<div class="abc"><div class="slot"><div class="lab">A｜原始商品照</div>${dishHTML(S.demo?DEMO.A:S.imgA,S.demo?'示範插圖':'店家實拍')}</div>${slot('B')}${slot('C')}</div>
+<div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn p" id="mk">建立第 ${n} 版並開放顧客測試</button></div></div>
+<div class="card" id="chk" style="margin-top:16px"><h3>商品一致性檢查（AI 看圖比對）</h3>
+<p class="small">由 Claude 比對原圖與生成圖，逐項檢查食材、份量、顏色與背景。AI 可能看錯，標「需人工確認」或「疑似異常」的項目請店家親自核對；結果會一起存進這一版。</p>
+${D.sample&&D.simg?'':'<div class="note">此功能需在 Claude 上開啟本頁，並在提示時允許傳送圖片給 Claude；GitHub Pages 版無法使用。</div>'}
+${!S.demo&&!S.slots.B.img?'<p class="small">B 版目前是自動效果模擬，不需比對；換成實際生成的 B 版後即可檢查。</p>':''}<div class="row">${['B','C'].map(v=>`<button class="btn b s" data-ck="${v}" ${S.checking||!slotSrc(v)||!(D.sample&&D.simg)?'disabled':''}>${S.checking===v?'比對中……':'AI 比對 '+v+' 版'}</button>`).join('')}</div>
+${S.checking?'<p class="small">正在比對，約需 10–30 秒。</p>':''}
+<div class="grid g2" style="margin-top:10px"><div>${checkHTML(S.checks.B,'B')}</div><div>${checkHTML(S.checks.C,'C')}</div></div></div>`;
+ document.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>runCheck(b.dataset.ck));
+ $('#cp').onclick=()=>{const t=(S.pv==='plain'?pl:p)[S.lang];const done=()=>toast('已複製，可以直接貼到圖片生成工具。');try{navigator.clipboard.writeText(t).then(done,()=>{fallbackCopy(t);done()})}catch(e){fallbackCopy(t);done()}};
+ document.querySelectorAll('[data-slot]').forEach(i=>i.onchange=()=>{const v=i.dataset.slot,f=i.files[0];readFile(f,u=>{S.slots[v].img=u;S.slots[v].file=f;S.checks[v]=null;keepInputs();assist()})});
+ $('#mk').onclick=createRound}
+const CST={'一致':'low','允許調整':'low','需人工確認':'mid','疑似異常':'high'};
+function checkHTML(c,v){if(!c)return '';if(c.err)return `<div class="note">${esc(c.err)}</div>`;
+ return `<div class="scroll"><table><thead><tr><th>${v} 版檢查項目</th><th>結果</th><th>說明</th></tr></thead><tbody>${c.items.map(x=>`<tr><td style="white-space:normal">${esc(x.label)}</td><td><span class="lvl ${CST[x.status]||'mid'}" style="padding:2px 10px;font-size:13px">${esc(x.status)}</span></td><td style="white-space:normal;min-width:8em">${esc(x.note)}</td></tr>`).join('')}</tbody></table></div><p style="margin-top:6px">${esc(c.summary)}</p>`}
+function slotSrc(v){const s=S.slots[v];return s.img||(S.demo?DEMO[v]:null)}
+function toBlob(src){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,768/Math.max(im.naturalWidth||400,im.naturalHeight||300));const c=document.createElement('canvas');c.width=Math.round((im.naturalWidth||400)*k);c.height=Math.round((im.naturalHeight||300)*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.88)};im.onerror=no;im.src=src})}
+async function runCheck(v){const a=S.demo?DEMO.A:S.imgA,b=slotSrc(v);if(!a||!b){toast('請先放入原圖與 '+v+' 版生成圖');return}
+ if(!D.sample||!D.simg){toast('此功能需在 Claude 上開啟本頁並允許傳送圖片');return}
+ keepInputs();S.checking=v;assist();
+ try{const imgs=[await toBlob(a),await toBlob(b)];
+ const q=`你是餐飲宣傳圖的商品一致性檢查員。第 1 張圖是店家拍的原始商品照，第 2 張圖是 AI 生成的宣傳圖。請只比較兩張圖中的商品本身，判斷宣傳圖是否可能讓顧客對實際商品產生誤解。
+逐項檢查：
+1. ingr 食材種類：是否新增、減少或替換食材與配料。
+2. portion 份量與比例：食物數量、大小或容器比例是否明顯放大。
+3. color 食物顏色：顏色或光澤是否失真到可能誤導。
+4. bg 背景與光線：背景、光線、構圖的改變（這些通常允許調整）。
+每項 status 只能是「一致」「需人工確認」「疑似異常」其中之一；bg 若只是背景或光線改變，用「允許調整」。看不清楚時用「需人工確認」，不要猜測。note 用繁體中文一句話，具體指出看到的差異。
+只回傳 JSON：{"items":[{"key":"ingr","label":"食材種類","status":"","note":""},{"key":"portion","label":"份量與比例","status":"","note":""},{"key":"color","label":"食物顏色","status":"","note":""},{"key":"bg","label":"背景與光線","status":"","note":""}],"summary":"一句總結"}`;
+ const r=await D.sample.json(q,{images:imgs,modelTier:'default'});
+ const ok=['一致','允許調整','需人工確認','疑似異常'];
+ const items=(Array.isArray(r&&r.items)?r.items:[]).slice(0,4).map(x=>({label:String(x.label||'').slice(0,20),status:ok.includes(x.status)?x.status:'需人工確認',note:String(x.note||'').slice(0,160)}));
+ if(!items.length)throw{code:'invalid_json'};
+ S.checks[v]={items,summary:String(r.summary||'').slice(0,200),at:Date.now()}}
+ catch(e){const m={not_granted:'你沒有允許本頁使用 Claude，無法檢查。',rate_limited:'目前使用量已達上限，請稍後再試。',images_unavailable:'這個檢視環境不能傳送圖片。',image_rejected:'圖片格式不被接受，請換一張 JPG 或 PNG。',cancelled:'已取消。'};S.checks[v]={err:m[e&&e.code]||'檢查失敗，請再試一次。'}}
+ S.checking=null;keepInputs();assist();const el=$('#chk');if(el)el.scrollIntoView({block:'start'})}
+function keepInputs(){for(const v of['B','C']){const t=$('#tool'+v),d=$('#date'+v);if(t)S.slots[v].tool=t.value;if(d)S.slots[v].date=d.value}}
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
+
+async function upImg(dataUrl,file){if(!dataUrl)return null;if(dataUrl.startsWith('demo:'))return dataUrl;
+ if(D.mode==='shared'){if(D.assets&&file){try{const r=await D.assets.upload(file);return r.url}catch(e){}}return dataUrl.length<60000?dataUrl:null}
+ return dataUrl}
+async function createRound(){keepInputs();const ov=document.createElement('div');ov.className='ov';ov.innerHTML='<div><div class="spin"></div><b>正在整理版本與測試頁……</b></div>';$('#layer').appendChild(ov);
+ try{const no=D.rounds.length+1,id='r'+Date.now().toString(36);
+ const A=S.demo?'demo:A':await upImg(S.imgA,S.fileA);
+ const src={},imgs={A};
+ for(const v of['B','C']){const s=S.slots[v];if(s.img){imgs[v]=await upImg(s.img,s.file);src[v]=imgs[v]?'upload':'filter'}else if(v==='B'&&!S.demo&&S.simB){let bl=null;try{bl=await (await fetch(S.simB)).blob()}catch(e){}imgs.B=await upImg(S.simB,bl);src.B=imgs.B?'sim':'filter'}else if(S.demo){imgs[v]='demo:'+v;src[v]='demo'}else{imgs[v]=null;src[v]='filter'}}
+ const round={id,no,at:Date.now(),style:S.style,keep:S.keep,opt:{...S.opt},fixes:[...S.fixes],prompt:prompts().zh,imgs,src,tool:{B:S.slots.B.tool.slice(0,80),C:S.slots.C.tool.slice(0,80)},date:{B:S.slots.B.date.slice(0,20),C:S.slots.C.date.slice(0,20)},checks:{B:S.checks.B&&!S.checks.B.err?S.checks.B:null,C:S.checks.C&&!S.checks.C.err?S.checks.C:null}};
+ if(!A&&!S.demo)toast('原圖過大未能共享，只會在這台裝置顯示');
+ await saveRound(round);S.board=id;
+ ov.remove();toast('已建立第 '+no+' 版，顧客現在可以作答');S.role='store';startTest();go(4)}
+ catch(e){ov.remove();toast(e&&e.code==='permission_denied'||e&&e.code==='invalid_argument'?'只有店家（編輯者）可以建立版本':'建立失敗，請再試一次')}}
+
+/* ---------- consumer test ---------- */
+function activeRound(){return D.rounds.find(r=>r.id===D.active)||D.rounds.at(-1)||null}
+function seeded(seed){let s=0;for(const c of seed)s=(s*31+c.charCodeAt(0))%2147483647;return()=>(s=s*16807%2147483647)/2147483647}
+function startTest(){const r=activeRound();const rid=D.mode==='shared'?D.uid||'me':'L'+Date.now().toString(36);const rnd=seeded(rid+(r?r.id:''));const order=['A','B','C'].map(v=>[v,rnd()]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);S.test={rid,order,ans:{A:{s:{},i:[]},B:{s:{},i:[]},C:{s:{},i:[]}},done:false}}
+function roundImg(r,v){const val=r.imgs[v];if(val)return{src:resolve(val),f:'none'};return{src:resolve(r.imgs.A),f:filt(v,r.style)}}
+function test(){const r=activeRound();if(!S.test)startTest();const T=S.test;
+ if(!r){$('#app').innerHTML=`<h2>顧客測試</h2><div class="card"><p>店家還沒有建立測試版本。</p><div class="row"><button class="btn p" data-go="2">我是店家，先建立版本</button></div></div>`;return}
+ if(T.done){$('#app').innerHTML=`<h2>謝謝你的回饋！</h2><div class="card"><p>你的評分已匿名記錄到第 ${r.no} 版，店家會依大家的意見修正下一版圖片。</p>
+ <div class="row" style="margin-top:10px">${D.mode==='local'?'<button class="btn p" id="again">換下一位顧客作答</button>':''}<button class="btn b" data-go="5">查看回饋看板</button></div></div>`;
+ const a=$('#again');if(a)a.onclick=()=>{startTest();test();scrollTo(0,0)};return}
+ const cnt=T.order.reduce((n,v)=>n+Object.keys(T.ans[v].s).length,0),ready=cnt===15&&T.order.every(v=>T.ans[v].i.length);
+ $('#app').innerHTML=`<h2>漂亮，和讓人相信，是同一件事嗎？</h2>
+<p class="lead">請用顧客的角度看這三張第 ${r.no} 版宣傳圖，每張評 5 題（1 很不同意，5 很同意），再選出最不自然的地方。圖片順序已隨機打亂，不顯示是哪一種版本。</p>
+${S.role==='store'?`<div class="note">店家提示：${D.mode==='shared'?'把這個頁面分享給顧客（請給「可互動」權限），顧客點「我是顧客，參加測試」就會看到這一頁。':'單機模式下，可以把手機或平板交給顧客輪流作答，每人答完按「換下一位顧客作答」。'}</div>`:''}
+<div class="abc">${T.order.map((v,i)=>{const im=roundImg(r,v);const a=T.ans[v];return `<div class="card">${dishHTML(im.src,BLIND[i])}
+${MET.map(([k,l])=>`<div class="lab" style="margin-top:10px">${l}</div><div class="scale">${FACE.map((e,j)=>`<button data-r="${v}|${k}|${j+1}" class="${a.s[k]===j+1?'on':''}" aria-label="${l} ${j+1} 分">${e}<small>${j+1}</small></button>`).join('')}</div>`).join('')}
+<div class="lab">最不自然的地方（可複選）</div><div class="iss">${Object.entries(ISS).map(([k,x])=>`<button data-i="${v}|${k}" class="${a.i.includes(k)?'on':''}">${x[0]}</button>`).join('')}</div></div>`}).join('')}</div>
+<div class="card row between" style="margin-top:14px"><span>已完成 ${cnt}／15 題${ready?'':'，每張圖也請選一個不自然原因'}</span><button class="btn p" id="send" ${ready?'':'disabled'}>送出評分</button></div>`;
+ $('#send').onclick=async()=>{const resp={round:r.id,at:Date.now()};for(const v of['A','B','C'])resp[v]={s:{...T.ans[v].s},i:[...T.ans[v].i]};
+  try{await saveResp(T.rid,r.id,resp);T.done=true;test();scrollTo(0,0)}catch(e){toast('送出失敗：你的帳號可能只有檢視權限，請向店家索取「可互動」權限')}}}
+
+/* ---------- board ---------- */
+function stats(rid){const list=[];for(const id in D.resp){const x=D.resp[id]&&D.resp[id].answers&&D.resp[id].answers[rid];if(x)list.push(x)}
+ const n=list.length,m={},iss={};
+ for(const v of['A','B','C']){m[v]={};iss[v]={};for(const[k]of MET){const xs=list.map(x=>x[v]&&x[v].s&&x[v].s[k]).filter(Number.isFinite);m[v][k]=xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:0}
+  for(const k in ISS)iss[v][k]=n?list.filter(x=>x[v]&&(x[v].i||[]).includes(k)).length/n:0}
+ return{n,m,iss}}
+function board(){const rs=D.rounds;if(!rs.length){$('#app').innerHTML=`<h2>回饋看板</h2><div class="card"><p>還沒有任何版本。建立第 1 版後，顧客的評分會在這裡彙整。</p><button class="btn p" data-go="2">開始製作</button></div>`;return}
+ if(!S.board||!rs.find(r=>r.id===S.board))S.board=(activeRound()||rs.at(-1)).id;
+ const r=rs.find(x=>x.id===S.board),st=stats(r.id),best=k=>['A','B','C'].reduce((a,b)=>st.m[b][k]>st.m[a][k]?b:a,'A');
+ const top=Object.entries(st.iss.C).filter(([k,v])=>k!=='none'&&v>=.2).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+ const nextFix=[...new Set([...r.fixes,...top])];
+ const ins=[];if(st.n){ins.push(`信任感最高的是 ${VER[best('t')][0]}（${st.m[best('t')].t.toFixed(1)} 分）。`);
+  const ga=st.m.B.att-st.m.C.att,gt=st.m.C.t-st.m.B.t;
+  if(gt>0&&ga<=0.5)ins.push(`真食感版的吸引力接近一般 AI 版（差 ${Math.max(ga,0).toFixed(1)} 分），信任感卻高 ${gt.toFixed(1)} 分。`);
+  else if(ga>0.5)ins.push(`一般 AI 版吸引力高 ${ga.toFixed(1)} 分，下一版可在保真前提下改善光線與構圖。`);
+  if(st.iss.B.portion>=.3||st.iss.B.ingr>=.3)ins.push(`有 ${Math.round(Math.max(st.iss.B.portion,st.iss.B.ingr)*100)}% 的顧客指出一般 AI 版份量或食材和實物不符。`)}
+ const cur=S.fixes;S.fixes=nextFix;const np=prompts(nextFix).zh;S.fixes=cur;
+ $('#app').innerHTML=`<div class="row between"><h2>回饋看板</h2><div class="vers">${rs.map(x=>`<button data-b="${esc(x.id)}" class="${x.id===r.id?'on':''}">v${x.no}</button>`).join('')}</div></div>
+<div class="kpis" style="margin-bottom:14px"><div><div class="small">第 ${r.no} 版作答人數</div><div class="big">${st.n}</div></div><div><div class="small">真食感版信任感</div><div class="big">${st.n?st.m.C.t.toFixed(1):'–'}</div></div><div><div class="small">真食感版吸引力</div><div class="big">${st.n?st.m.C.att.toFixed(1):'–'}</div></div></div>
+${st.n<5?`<div class="note">${st.n?'目前樣本少於 5 人，結果僅供參考。':'還沒有顧客作答。到「顧客測試」分享或交給顧客填寫。'}</div>`:''}
+<div class="grid g2"><div class="card"><h3>三個版本的平均分數（1–5）</h3><div class="leg"><span style="--c:#8aa2bf">A 原圖</span><span style="--c:var(--orange)">B 一般 AI</span><span style="--c:var(--blue)">C 真食感</span></div>
+${MET.map(([k,l])=>`<div class="lab" style="margin-top:10px">${l}</div><div class="bars">${['A','B','C'].map(v=>`<span>${v}</span><div class="tr"><i class="v${v}" style="width:${st.m[v][k]*20}%"></i></div><b>${st.n?st.m[v][k].toFixed(1):'–'}</b>`).join('')}</div>`).join('')}
+${ins.length?`<div style="margin-top:12px">${ins.map(s=>`<p>💡 ${esc(s)}</p>`).join('')}</div>`:''}</div>
+<div class="card"><h3>顧客指出的不自然原因</h3><div class="scroll"><table><thead><tr><th>原因</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>
+${Object.entries(ISS).map(([k,x])=>`<tr><td>${x[0]}</td>${['A','B','C'].map(v=>`<td style="${v==='C'&&top.includes(k)?'color:var(--ochre);font-weight:700':''}">${Math.round(st.iss[v][k]*100)}%</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+<h3 style="margin-top:16px">下一版修正建議</h3>
+${top.length?`<div class="chips">${top.map(f=>`<span class="fix">${ISS[f][0]} → ${ISS[f][1]}</span>`).join('')}</div>`:`<p class="small">${st.n?'真食感版沒有被 20% 以上顧客指出的問題，可以考慮直接採用。':'有顧客作答後，被 20% 以上顧客勾選的原因會自動轉成修正條件。'}</p>`}
+<div class="prompt" style="margin-top:8px">${esc(np)}</div>
+<div class="row" style="margin-top:10px"><button class="btn p" id="nextv" ${st.n?'':'disabled'}>用這些修正建立第 ${rs.length+1} 版</button></div></div></div>
+<div class="card" style="margin-top:16px"><h3>版本比較：真食感版</h3><div class="scroll"><table><thead><tr><th>版本</th><th>作答人數</th><th>信任感</th><th>吸引力</th><th>自然度</th><th>購買意願</th><th>加入的修正</th></tr></thead><tbody>
+${rs.map(x=>{const s=stats(x.id);const f=k=>s.n?s.m.C[k].toFixed(1):'–';return `<tr><td>v${x.no}${x.id===D.active?'（測試中）':''}</td><td>${s.n}</td><td>${f('t')}</td><td>${f('att')}</td><td>${f('n')}</td><td>${f('p')}</td><td>${x.fixes.length?x.fixes.map(k=>ISS[k]?ISS[k][0]:'').join('、'):'—'}</td></tr>`}).join('')}</tbody></table></div>
+${r.checks&&(r.checks.B||r.checks.C)?`<h3 style="margin-top:14px">AI 商品一致性檢查（建立版本時）</h3><div class="grid g2"><div>${checkHTML(r.checks.B,'B')}</div><div>${checkHTML(r.checks.C,'C')}</div></div><p class="small">客觀一致性（AI 比對＋人工確認）和顧客的知覺真實性是兩件事，兩者並看。</p>`:''}
+<p class="small">圖片來源：B ${r.src.B==='upload'?'外部工具生成':r.src.B==='demo'?'示範插圖':r.src.B==='sim'?'一般 AI 效果模擬（自動）':'濾鏡模擬'}${r.tool.B?'（'+esc(r.tool.B)+(r.date.B?'，'+esc(r.date.B):'')+'）':''}；C ${r.src.C==='upload'?'外部工具生成':r.src.C==='demo'?'示範插圖':'濾鏡模擬'}${r.tool.C?'（'+esc(r.tool.C)+(r.date.C?'，'+esc(r.date.C):'')+'）':''}。結果為原型測試，不代表正式研究結論。</p></div>`;
+ const nv=$('#nextv');if(nv)nv.onclick=()=>{S.fixes=nextFix;S.style=r.style;S.keep=r.keep;S.opt={...r.opt};S.slots={B:{img:null,file:null,tool:r.tool.B,date:''},C:{img:null,file:null,tool:r.tool.C,date:''}};S.checks={B:null,C:null};if(r.imgs.A==='demo:A')S.demo=true;go(3)}}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-st],[data-lang],[data-pv],[data-r],[data-i],[data-b]');if(!t)return;const ds=t.dataset;
+ if(ds.go){if(+ds.go!==4)S.role='store';if(+ds.go===4&&(!S.test||S.test.done===false&&S.role==='store'))startTest();go(+ds.go)}
+ else if(ds.st){S.style=ds.st;setup()}
+ else if(ds.lang){keepInputs();S.lang=ds.lang;assist()}
+ else if(ds.pv){keepInputs();S.pv=ds.pv;assist()}
+ else if(ds.r){const[v,k,n]=ds.r.split('|');S.test.ans[v].s[k]=+n;const y=scrollY;test();scrollTo(0,y)}
+ else if(ds.i){const[v,k]=ds.i.split('|');let a=S.test.ans[v].i;a=a.includes(k)?a.filter(x=>x!==k):k==='none'?['none']:[...a.filter(x=>x!=='none'),k];S.test.ans[v].i=a;const y=scrollY;test();scrollTo(0,y)}
+ else if(ds.b){S.board=ds.b;board()}});
+$('#logo').onclick=()=>go(1);
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.op;if(k){S.opt[k]=e.target.checked?1:0;if(S.kt)S.kt()}});
+
+/* ---------- data layer: local or shared ---------- */
+async function saveRound(r){if(D.mode==='shared'){await D.db.doc('rounds/'+r.id).set(r);await D.db.doc('config/active').set({id:r.id})}else{D.rounds.push(r);D.active=r.id;saveLocal()}}
+async function saveResp(rid,roundId,resp){if(D.mode==='shared'){const prev=(D.myResp&&D.myResp.answers)||{};await D.db.doc('responses/'+rid).set({answers:{...prev,[roundId]:resp}})}else{D.resp[rid]={answers:{[roundId]:resp}};saveLocal()}}
+render();
+(async()=>{try{if(!window.claude||!window.claude.use)return;const sm=await claude.use('sample');if(!sm)return;const lim=await sm.limits().catch(()=>null);D.sample=sm;D.simg=!!(lim&&lim.images);if(S.screen===3)assist()}catch(e){}})();
+(async()=>{try{if(!window.claude||!window.claude.use)return;const db=await claude.use('db');if(!db)return;const user=await claude.use('user');
+ D.uid=user?await user.id():null;if(!D.uid)return;
+ D.db=db;D.mode='shared';D.rounds=[];D.resp={};D.active=null;D.assets=await claude.use('assets');
+ const rr=()=>{if(S.screen>=4)render();else steps()};
+ db.collection('rounds').orderBy('no').onSnapshot(s=>{D.rounds=s.docs.map(d=>d.data());rr()},()=>{});
+ db.doc('config/active').onSnapshot(s=>{D.active=s.exists?s.data().id:null;rr()},()=>{});
+ db.collection('responses').onSnapshot(s=>{const o={};s.docs.forEach(d=>{o[d.id]=d.data()});D.resp=o;D.myResp=o[D.uid]||null;rr()},()=>{});
+ if(S.test)S.test.rid=D.uid;render()}catch(e){}})();
+}
+</script>
+
+</body></html>
